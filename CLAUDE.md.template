@@ -1,0 +1,13 @@
+# <Project name>
+
+<One or two sentences: what this project does.>
+Structure and key flows: see `CODEMAP.md` (create it with the `codebase-map` skill).
+
+## Commands
+- Install: `uv sync` <or: pip install -e ".[dev]">
+- Single test: `pytest -x -q tests/test_x.py::test_name`
+- All tests: `pytest -x -q`
+- Lint/format: `ruff check --fix . && ruff format .`
+
+## Project rules
+- <Only what is specific to this project, e.g. "never touch generated/ – it is rebuilt by make gen".>
