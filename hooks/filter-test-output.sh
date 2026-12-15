@@ -14,7 +14,7 @@ pattern="^${runner}( [^;&|<>\`\$#\\\\[:cntrl:]]*)?\$"
 if [[ "$cmd" =~ $pattern ]]; then
   filtered_cmd="set -o pipefail; $cmd 2>&1 | tail -n $LINES"
   echo "$input" | jq --arg filtered "$filtered_cmd" \
-    '{hookSpecificOutput: {hookEventName: "PreToolUse", updatedInput: (.tool_input + {command: $filtered})}}'
+    '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", updatedInput: (.tool_input + {command: $filtered})}}'
 else
   echo "{}"
 fi
