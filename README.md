@@ -1,8 +1,26 @@
-# Token saver kit for Claude Code (Pro plan)
+# Token saver kit for Claude Code
 
 Settings, a hook, two skills and CLAUDE.md files that cut token use: small Python projects, large
 codebases and reverse engineering.
-Works with any Claude Code config dir: `~/.claude` by default, or whatever `CLAUDE_CONFIG_DIR` points to.
+Built for accounts with a small usage limit. Works with any Claude Code config dir: `~/.claude` by default, or whatever `CLAUDE_CONFIG_DIR` points to.
+
+## Requirements
+
+- macOS or Linux, `bash`, [`jq`](https://jqlang.github.io/jq/), and Claude Code 2.1.315 or later (all settings
+  were checked against 2.1.323). Windows is untested.
+- Ghidra only for the optional reverse-engineering part (tested with 12.2) (`GHIDRA_HOME`, or it is found in `~/tools`,
+  Homebrew and `/opt`).
+
+## What it changes (read before installing)
+
+- **`settings.json`:** adds the keys under Settings below and one `PreToolUse` hook. Existing keys stay. Keys
+  the kit sets itself (`model`, `effortLevel`, env vars) replace your value; the installer lists each one
+  before writing, and `--no-model` keeps your model and effort.
+- **Hook permission:** the hook returns `permissionDecision: "allow"` for the plain test commands it
+  rewrites, so those run without a prompt. Deny and ask rules still apply. If your organisation manages
+  permissions, check that this is allowed, or remove `permissionDecision` from the hook.
+- **`CLAUDE.md`:** the token rules are appended once between `token-saver-kit` markers.
+- **Backups:** `settings.json.bak-<timestamp>` and `CLAUDE.md.bak-<timestamp>` before every change.
 
 ## Contents
 
@@ -48,7 +66,7 @@ Requires `jq` (`brew install jq`).
 1. Run the installer from this folder:
 
    ```bash
-   ./install.sh
+   ./install.sh              # or: ./install.sh --no-model   to keep your own model and effort
    ```
 
    Defaults: config dir `~/.claude`, Ghidra scripts in `~/tools/ghidra-scripts`. Override with
@@ -58,11 +76,10 @@ Requires `jq` (`brew install jq`).
    CLAUDE_CONFIG_DIR=/path/to/config TOKEN_SAVER_TOOLS_DIR=/path/to/scripts ./install.sh
    ```
 
-   The script backs up `settings.json` (`settings.json.bak-<timestamp>`) and `CLAUDE.md`, merges the
-   settings (existing `hooks.PreToolUse` entries are kept, snippet values win on conflicting keys), appends
-   the global rules to `CLAUDE.md` once, copies the hook and skills, and writes the absolute hook path into
-   `settings.json`. If you change `TOKEN_SAVER_TOOLS_DIR`, adjust the script path in
-   `skills/reverse-engineering/SKILL.md`.
+   The script backs up `settings.json` and `CLAUDE.md`, merges the settings (existing `hooks.PreToolUse`
+   entries are kept, replaced values are listed), appends the global rules to `CLAUDE.md` once, copies the
+   hook and skills, and writes the absolute hook path into `settings.json`. It is safe to run twice. If you
+   change `TOKEN_SAVER_TOOLS_DIR`, adjust the script path in `skills/reverse-engineering/SKILL.md`.
 
 2. Manual alternative: copy the files listed under Contents by hand and merge `settings-snippet.json`
    yourself (replace the hook path in it with the absolute path of your copy).
@@ -101,6 +118,25 @@ Install what the target needs; the skill works with any subset.
 Register MCP servers such as GhidraMCP per project (`claude mcp add` inside that project, scope local),
 not globally, so other projects don't carry them.
 
+## Uninstall
+
+```bash
+./uninstall.sh
+```
+
+Removes the hook entry, the kit's settings values (only where they still equal the kit's value), the hook,
+the two skills, the Ghidra scripts and the marked `CLAUDE.md` block. A value of yours that the installer
+replaced is not restored automatically: copy it back from the `settings.json.bak-*` backup.
+
+## Tests
+
+```bash
+tests/test-hook.sh      # which commands the hook rewrites, and that exit codes survive
+tests/test-install.sh   # install, re-install and uninstall in a temporary config dir
+```
+
+Neither touches your real config dir.
+
 ## Verify
 
 - `/hooks` lists the Bash hook under PreToolUse.
@@ -121,9 +157,12 @@ not globally, so other projects don't carry them.
 - `ghidra-export.sh` was tested with Ghidra 12.2 and OpenJDK 27 on a small arm64 Mach-O (first run ~10 s,
   rerun with filter ~5 s). Not tested: ELF/PE, fat binaries, large targets (expect minutes of analysis).
 - pyinstxtractor and pycdc are not installed on the build machine; those commands are untested.
-- The skill folder `<config dir>/skills/` assumes that `CLAUDE_CONFIG_DIR` moves user skills
-  the same way it moves settings. If `/skills` does not list them, put them in a project's
-  `.claude/skills/` instead.
+- Linux and Windows: the scripts use plain bash and jq, but only macOS was run.
+- The token savings themselves are not measured. What is verified: the hook rewrites test runs and keeps
+  the exit code (Claude Code CLI and desktop app), the installer and uninstaller work in a temporary config
+  dir, and user skills load from a custom `CLAUDE_CONFIG_DIR`. Use `/usage` after a few days for real numbers.
+- The output caps (12000 characters / tokens) are starting values, not tuned. Raise them if Claude keeps
+  re-reading overflow files.
 
 Sources: https://code.claude.com/docs/en/costs.md, https://code.claude.com/docs/en/plugins/code-intelligence.md,
 https://code.claude.com/docs/en/env-vars.md, https://code.claude.com/docs/en/settings-reference.md

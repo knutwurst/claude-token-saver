@@ -5,7 +5,19 @@
 #   Output: ./re/ghidra/{functions.tsv,strings.tsv,decomp/*.c}; full Ghidra log: ./re/ghidra.log
 set -euo pipefail
 
-GHIDRA_HOME="${GHIDRA_HOME:-$HOME/tools/ghidra_12.2_PUBLIC}"
+# Ghidra install dir: $GHIDRA_HOME, else the newest match in the usual places.
+find_ghidra() {
+  local d
+  for d in "$HOME"/tools/ghidra_*_PUBLIC /opt/homebrew/opt/ghidra/libexec /usr/local/opt/ghidra/libexec \
+           /opt/ghidra* /usr/local/ghidra* /Applications/ghidra*; do
+    if [[ -x "$d/support/analyzeHeadless" ]]; then echo "$d"; fi
+  done | sort -V | tail -n 1
+}
+GHIDRA_HOME="${GHIDRA_HOME:-$(find_ghidra)}"
+if [[ -z "$GHIDRA_HOME" || ! -x "$GHIDRA_HOME/support/analyzeHeadless" ]]; then
+  echo "Ghidra not found. Install it (https://ghidra-sre.org) and set GHIDRA_HOME to its folder." >&2
+  exit 1
+fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 target="${1:?usage: ghidra-export.sh TARGET [FUNCTION_NAME_REGEX]}"
