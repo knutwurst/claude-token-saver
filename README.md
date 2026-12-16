@@ -158,9 +158,21 @@ Neither touches your real config dir.
   rerun with filter ~5 s). Not tested: ELF/PE, fat binaries, large targets (expect minutes of analysis).
 - pyinstxtractor and pycdc are not installed on the build machine; those commands are untested.
 - Linux and Windows: the scripts use plain bash and jq, but only macOS was run.
-- The token savings themselves are not measured. What is verified: the hook rewrites test runs and keeps
-  the exit code (Claude Code CLI and desktop app), the installer and uninstaller work in a temporary config
-  dir, and user skills load from a custom `CLAUDE_CONFIG_DIR`. Use `/usage` after a few days for real numbers.
+- Token savings, one small measurement (one machine, one synthetic task, Sonnet, effort `medium`): Claude was
+  asked to run a fake noisy test suite (1248 lines, 3 failures) and name the failures, three runs each.
+  Without the kit's rules and hook: about 125,000 tokens per run (cache reads and writes included), 3 turns.
+  With the kit: about 87,000 tokens, 2 turns, roughly 23% lower API-equivalent cost once the cache was warm.
+  Limits of this test:
+  - The saving came from Claude filtering the output itself (`| tail -30`), not from the hook, which
+    ignores commands that already contain a pipe.
+  - The baseline excluded the whole `CLAUDE.md`, so the effect of the kit's rules cannot be separated from
+    the other rules in that file.
+  - Disabling the six plugins in `settings.json` saved only about 7% more, and only part of them: copies
+    synced by the account kept loading (still 18 skills). The full plugin effect is unmeasured.
+  - Costs are API prices, not your plan's usage limit. Use `/usage` after a few days for real numbers.
+- What is verified besides that: the hook rewrites test runs and keeps the exit code (Claude Code CLI and
+  desktop app), the installer and uninstaller work in a temporary config dir, and user skills load from a
+  custom `CLAUDE_CONFIG_DIR`.
 - The output caps (12000 characters / tokens) are starting values, not tuned. Raise them if Claude keeps
   re-reading overflow files.
 
