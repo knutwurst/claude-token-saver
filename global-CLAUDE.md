@@ -16,6 +16,11 @@ This account has a small usage limit. Prefer the cheaper path whenever results a
 - Ask before refactors that touch more than ~5 files.
 - Replies: what changed, test result, open questions. No recap of the code just written.
 
+## Short chat replies
+- Result first. No restating the question, no closing recap, no list of options you won't pursue.
+- One recommendation instead of a survey of alternatives. Say a thing once.
+- Keep the evidence (command, number, file:line) but drop the narration around it.
+
 # Compact instructions
 When compacting, keep: the current goal, changed files, failing tests and their errors, decisions made,
 open questions. Drop: file contents already written, tool output, exploration that led nowhere.
