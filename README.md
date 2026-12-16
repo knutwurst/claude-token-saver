@@ -9,7 +9,7 @@ Works with any Claude Code config dir: `~/.claude` by default, or whatever `CLAU
 | File | Goes to | Purpose |
 |---|---|---|
 | `settings-snippet.json` | `<config dir>/settings.json` (merge) | Cheaper model and effort, output caps, background extras off, hook |
-| `hooks/filter-test-output.sh` | `<config dir>/hooks/` | Plain test runs (`pytest`, `uv run pytest`, `tox`, …) only return their last 100 lines. The hook also returns `permissionDecision: "allow"` for these commands, because in auto mode an `updatedInput` without it can be dropped. |
+| `hooks/filter-test-output.sh` | `<config dir>/hooks/` | Plain test runs (`pytest`, `uv run pytest`, `tox`, …) only return their last 100 lines, also with a single leading `cd <dir> && `. Other chains, pipes and redirects are left alone. The hook also returns `permissionDecision: "allow"` for these commands, because in auto mode an `updatedInput` without it can be dropped. |
 | `global-CLAUDE.md` | `<config dir>/CLAUDE.md` | Token rules for every project, plus `# Compact instructions` |
 | `CLAUDE.md.template` | project root as `CLAUDE.md` | Project facts only (commands, project rules) |
 | `skills/codebase-map/` | `<config dir>/skills/` | Builds `CODEMAP.md` once, so later sessions don't re-explore |
